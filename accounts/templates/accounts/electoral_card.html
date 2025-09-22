@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte Électorale</title>
+    <!-- Tailwind CSS pour le style -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <!-- Google Fonts pour un look professionnel -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Material Symbols pour les icônes -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <!-- jsPDF et html2canvas pour l'export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #E2E8F0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .electoral-card {
+            width: 100%;
+            max-width: 900px; /* Augmenté pour accommoder l'identifiant sur deux lignes */
+            height: 550px;
+            background-color: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            box-sizing: border-box;
+            background-image: url("https://placehold.co/900x500/F1F5F9/BCC8D6?text=FOND");
+            background-size: cover;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .card-header, .card-body, .card-footer {
+            z-index: 10;
+            position: relative;
+        }
+        .two-line-id {
+            word-break: break-word;
+            white-space: normal;
+            line-height: 1.2;
+        }
+        .approval-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #10B981;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        .material-symbols-outlined {
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body class="font-sans">
+
+    <div id="card-container" class="flex flex-col items-center space-y-8 ">
+        <p><a href="{% url 'accounts:dashboard' %}" class="text-indigo-600 hover:underline">retour</a></p>
+        <div id="electoral-card" class="electoral-card">
+            <div class="card-header flex justify-between items-center mb-4">
+                <div class="flex items-center space-x-4">
+                    <img src="https://placehold.co/64x64/4A90E2/FFFFFF?text=LOGO" alt="Logo ELECAM" class="h-16 w-16">
+                    <div class="text-gray-800">
+                        <h2 class="text-xl font-bold">CARTE D'ÉLECTEUR</h2>
+                        <h3 class="text-sm">RÉPUBLIQUE DU CAMEROUN</h3>
+                        <p class="text-xs">ELECTIONS CAMEROON (ELECAM)</p>
+                    </div>
+                </div>
+                <img id="qr-code" src="{{ voter_request.qr_code_image.url }}" alt="QR Code" class="w-24 h-24">
+            </div>
+
+            <div class="card-body flex-grow flex items-center justify-between">
+                <div class="info-section space-y-3 text-gray-700">
+                    <p><strong>Nom :</strong> <span id="voter-name" class="font-medium text-gray-900">{{ voter_request.user.last_name }}</span></p>
+                    <p><strong>Prénom(s) :</strong> <span id="voter-first-name" class="font-medium text-gray-900">{{ voter_request.user.first_name }}</span></p>
+                    <p><strong>Date de naissance :</strong> <span id="voter-dob" class="font-medium text-gray-900">{{ voter_request.user.date_of_birth|date:"d/m/Y" }}</span></p>
+                    <p><strong>Lieu de naissance :</strong> <span id="voter-pob" class="font-medium text-gray-900">{{ voter_request.user.place_of_birth }}</span></p>
+                    <p><strong>Numéro CNI :</strong> <span id="voter-cni" class="font-medium text-gray-900">{{ voter_request.user.cni_number }}</span></p>
+                    <p><strong>Identifiant Électeur :</strong> <span id="voter-id" class="font-medium text-gray-900 two-line-id">{{ voter_request.card_identifier }}</span></p>
+                </div>
+                <div class="photo-section ml-8">
+                    <img id="voter-photo" src="{{ voter_request.user.profile_photo.url }}" alt="Photo de l'électeur" class="w-40 h-48 border-4 border-gray-300 rounded-lg shadow-lg">
+                    <div class="approval-section">
+                        <span class="material-symbols-outlined">verified</span>
+                        <span>Certifié par ELECAM</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer flex justify-end items-end mt-4 text-xs text-gray-500">
+                <!-- Section vide pour respecter la structure, mais sans contenu supplémentaire -->
+            </div>
+        </div>
+
+        <!-- Bouton d'exportation PDF -->
+        <button id="export-btn" class="bg-indigo-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-indigo-700 transition-transform transform hover:scale-105">
+            Exporter en PDF
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const exportBtn = document.getElementById('export-btn');
+            exportBtn.addEventListener('click', () => {
+                const card = document.getElementById('electoral-card');
+
+                html2canvas(card, {
+                    scale: 3, // Augmente la résolution
+                    useCORS: true,
+                    backgroundColor: null // Préserve le fond transparent si nécessaire
+                }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({
+                        orientation: 'landscape',
+                        unit: 'mm',
+                        format: [148, 105] // Format A6 (proche de la carte)
+                    });
+                    const imgProps = pdf.getImageProperties(imgData);
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                    pdf.save('carte_electorale.pdf');
+                }).catch(error => {
+                    console.error('Erreur lors de la génération du PDF :', error);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

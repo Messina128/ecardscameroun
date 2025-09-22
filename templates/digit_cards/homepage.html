@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELECAM - Cartes Électorales Numériques</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@400;500&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+        }
+        h1, h2, h3 {
+            font-family: 'Poppins', sans-serif;
+        }
+        .font-roboto {
+            font-family: 'Roboto', sans-serif;
+        }
+        .font-lato {
+            font-family: 'Lato', sans-serif;
+        }
+        .btn-primary {
+            background-color: #4F46E5; /* Indigo-600 */
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #10B981; /* Emerald-500 */
+            color: white;
+        }
+        .icon-shield {
+            color: #93C5FD; /* Blue-300 */
+        }
+        .icon-check {
+            color: #A7F3D0; /* Emerald-200 */
+        }
+        .icon-mobile {
+            color: #DDA0DD; /* Plum-300 */
+        }
+        .icon-eye {
+            color: #FDBA74; /* Orange-300 */
+        }
+        .icon-user {
+            color: #BFDBFE; /* Blue-200 */
+        }
+        .icon-admin {
+            color: #A7F3D0; /* Emerald-200 */
+        }
+        .icon-security {
+            color: #BFDBFE; /* Blue-200 */
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .bg-gradient-header {
+            background: linear-gradient(to bottom, #E0F2FE 0%, #FFFFFF 100%); /* Light blue to white */
+        }
+        /* Custom styles for accentuating colors and icon backgrounds */
+        .icon-bg-blue {
+            background-color: #DBEAFE; /* Blue-100 */
+        }
+        .icon-color-blue {
+            color: #3B82F6; /* Blue-500 */
+        }
+        .icon-bg-green {
+            background-color: #D1FAE5; /* Green-100 */
+        }
+        .icon-color-green {
+            color: #10B981; /* Green-500 */
+        }
+        .icon-bg-purple {
+            background-color: #EDE9FE; /* Violet-100 */
+        }
+        .icon-color-purple {
+            color: #8B5CF6; /* Violet-500 */
+        }
+        .icon-bg-orange {
+            background-color: #FFEDD5; /* Orange-100 */
+        }
+        .icon-color-orange {
+            color: #F97316; /* Orange-500 */
+        }
+
+        #chatbot-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+        }
+        #chatbot-toggle {
+            background-color: #4F46E5;
+            color: white;
+            padding: 1rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        #chatbot-toggle:hover {
+            transform: scale(1.1);
+        }
+        #chatbot-window {
+            width: 350px;
+            height: 500px;
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #chat-history {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #chat-input-container {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid #E5E7EB;
+        }
+        .chat-message-user {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            align-self: flex-end;
+            max-width: 80%;
+        }
+        .chat-message-bot {
+            background-color: #F3F4F6;
+            color: #374151;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+        .loading-dots span {
+            animation: blink 1s infinite;
+        }
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <header class="bg-gradient-header py-4 md:py-8">
+        <div class="container mx-auto px-4 lg:px-12 flex items-center justify-between">
+            <div class="flex items-center" data-aos="fade-right">
+                <span class="material-symbols-outlined text-indigo-600 text-3xl mr-2">how_to_vote</span>
+                <span class="text-xl font-bold text-gray-800">ELECAM</span>
+                <span class="text-sm text-gray-600 ml-2 font-roboto hidden sm:inline">République du Cameroun</span>
+            </div>
+            <div class="relative" data-aos="fade-left">
+                <select class="block appearance-none bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500 font-roboto">
+                    <option>Français</option>
+                    <option>English</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mx-auto px-4 lg:px-12 mt-8 md:mt-16 flex flex-col md:flex-row items-center justify-between">
+            <div class="md:w-1/2 text-center md:text-left mb-10 md:mb-0">
+                <h1 class="text-4xl md:text-5xl font-extrabold leading-tight text-gray-900 mb-4" data-aos="fade-up">
+                    Cartes Électorales <br> Numériques
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 mb-6 font-roboto" data-aos="fade-up" data-aos-delay="100">
+                    Digitalisez votre processus électoral avec sécurité et transparence.
+                </p>
+                <p class="text-gray-700 mb-8 font-lato" data-aos="fade-up" data-aos-delay="200">
+                    Plateforme sécurisée de gestion des cartes électorales avec technologie blockchain pour garantir l'intégrité et la transparence du processus démocratique.
+                </p>
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-8 justify-center md:justify-start" data-aos="fade-up" data-aos-delay="300">
+                    <a href="{% url 'accounts:auth' %}" class="btn-primary py-4 px-8 rounded-lg font-semibold text-lg flex items-center justify-center transition duration-300 hover:opacity-90">
+                        Accès Citoyen <span class="material-symbols-outlined ml-2 text-2xl">arrow_forward</span>
+                    </a>
+                    <a href="{% url 'accounts:admin_login' %}" class="btn-secondary py-4 px-8 rounded-lg font-semibold text-lg flex items-center justify-center transition duration-300 hover:opacity-90">
+                        Accès Administration <span class="material-symbols-outlined ml-2 text-2xl">arrow_forward</span>
+                    </a>
+                </div>
+                <div class="flex flex-wrap justify-center md:justify-start gap-8 text-gray-700 text-sm font-lato" data-aos="fade-up" data-aos-delay="400">
+                    <div class="flex items-center">
+                        <span class="material-symbols-outlined text-purple-600 text-2xl mr-2">verified</span>
+                        <span><strong class="font-bold">100%</strong> Sécurité</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="material-symbols-outlined text-green-600 text-2xl mr-2">schedule</span>
+                        <span><strong class="font-bold">24/7</strong> Disponible</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="material-symbols-outlined text-blue-600 text-2xl mr-2">shield_person</span>
+                        <span><strong class="font-bold">RGPD</strong> Conforme</span>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2 flex justify-center" data-aos="fade-left" data-aos-delay="500">
+                <div class="relative p-8 bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-md">
+                    <div class="flex items-center mb-4">
+                        <span class="material-symbols-outlined text-indigo-600 text-3xl mr-2">how_to_vote</span>
+                        <div>
+                            <p class="font-semibold text-gray-800 text-sm">CARTE ÉLECTORALE</p>
+                            <p class="text-xs text-gray-500">République du Cameroun</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-200 h-32 w-full rounded mb-4"></div>
+                    <div class="bg-gray-200 h-6 w-3/4 rounded mb-2"></div>
+                    <div class="bg-gray-200 h-6 w-1/2 rounded"></div>
+                    <p class="text-sm text-gray-500 mt-4 text-center">QR Code Unique</p>
+                    <span class="absolute top-4 right-4 text-blue-300 text-5xl opacity-20 material-symbols-outlined">verified_user</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 lg:px-12 text-center">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4" data-aos="fade-up">Fonctionnalités Principales</h2>
+            <p class="text-lg text-gray-600 mb-12 font-roboto" data-aos="fade-up" data-aos-delay="100">
+                Une plateforme complète pour moderniser et sécuriser le processus électoral
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="p-4 rounded-full icon-bg-blue mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-blue">verified_user</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Sécurité Blockchain</h3>
+                    <p class="text-gray-600 text-center font-lato">Transactions sécurisées et immuables</p>
+                </div>
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="p-4 rounded-full icon-bg-green mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-green">fingerprint</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Gestion Biométrique</h3>
+                    <p class="text-gray-600 text-center font-lato">Sécurisation par empreintes digitales et reconnaissance faciale</p>
+                </div>
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in" data-aos-delay="400">
+                    <div class="p-4 rounded-full icon-bg-purple mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-purple">smartphone</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Accès Mobile</h3>
+                    <p class="text-gray-600 text-center font-lato">Compatible avec tous les appareils</p>
+                </div>
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in" data-aos-delay="500">
+                    <div class="p-4 rounded-full icon-bg-orange mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-orange">visibility</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Transparence Totale</h3>
+                    <p class="text-gray-600 text-center font-lato">Audit complet de toutes les actions</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4 lg:px-12">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="p-8 bg-white rounded-lg card-shadow" data-aos="fade-right">
+                    <div class="p-4 rounded-full icon-bg-blue icon-user mb-4 inline-block">
+                        <span class="material-symbols-outlined text-4xl icon-color-blue">group</span>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4 font-poppins">Pour les Citoyens</h3>
+                    <p class="text-gray-600 mb-6 font-lato">Inscription en ligne, suivi de statut, carte numérique</p>
+                    <a href="{% url 'accounts:auth' %}" class="text-indigo-600 font-semibold flex items-center hover:underline font-roboto">
+                        Accéder <span class="material-symbols-outlined ml-1 text-base">arrow_forward</span>
+                    </a>
+                </div>
+                <div class="p-8 bg-white rounded-lg card-shadow" data-aos="fade-up">
+                    <div class="p-4 rounded-full icon-bg-green icon-admin mb-4 inline-block">
+                        <span class="material-symbols-outlined text-4xl icon-color-green">admin_panel_settings</span>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4 font-poppins">Pour l'Administration</h3>
+                    <p class="text-gray-600 mb-6 font-lato">Gestion centralisée, validation, reporting complet</p>
+                    <a href="#" class="text-indigo-600 font-semibold flex items-center hover:underline font-roboto">
+                        Accéder <span class="material-symbols-outlined ml-1 text-base">arrow_forward</span>
+                    </a>
+                </div>
+                <div class="p-8 bg-white rounded-lg card-shadow" data-aos="fade-left">
+                    <div class="p-4 rounded-full icon-bg-purple icon-security mb-4 inline-block">
+                        <span class="material-symbols-outlined text-4xl icon-color-purple">lock</span>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4 font-poppins">Sécurité Maximale</h3>
+                    <p class="text-gray-600 mb-6 font-lato">Blockchain, chiffrement, conformité RGPD</p>
+                    <a href="{% url 'accounts:blockchaindash' %}" class="text-indigo-600 font-semibold flex items-center hover:underline font-roboto">
+                        Blockchain <span class="material-symbols-outlined ml-1 text-base">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nouvelle section - Gestion des Données Biométriques -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 lg:px-12 text-center">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4" data-aos="fade-up">Gestion Biométrique</h2>
+            <p class="text-lg text-gray-600 mb-12 font-roboto" data-aos="fade-up" data-aos-delay="100">
+                L'identité de chaque citoyen est vérifiée par ses empreintes et son visage pour une sécurité renforcée.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in">
+                    <div class="p-4 rounded-full icon-bg-blue mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-blue">fingerprint</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Authentification par Empreinte</h3>
+                    <p class="text-gray-600 text-center font-lato">Vérification rapide et sécurisée de l'identité des électeurs.</p>
+                </div>
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in" data-aos-delay="150">
+                    <div class="p-4 rounded-full icon-bg-green mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-green">face_unlock</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Reconnaissance Faciale</h3>
+                    <p class="text-gray-600 text-center font-lato">Méthode de vérification avancée pour éviter les fraudes.</p>
+                </div>
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="p-4 rounded-full icon-bg-purple mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-purple">biometric</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Sécurité des Données</h3>
+                    <p class="text-gray-600 text-center font-lato">Vos données biométriques sont chiffrées et protégées.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nouvelle section - Audit en Temps Réel -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4 lg:px-12 text-center">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4" data-aos="fade-up">Audit en Temps Réel</h2>
+            <p class="text-lg text-gray-600 mb-12 font-roboto" data-aos="fade-up" data-aos-delay="100">
+                La transparence est notre priorité, chaque action est enregistrée et vérifiable.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in">
+                    <div class="p-4 rounded-full icon-bg-blue mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-blue">fact_check</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Journal d'Audit</h3>
+                    <p class="text-gray-600 text-center font-lato">Chaque action est tracée et enregistrée pour un historique complet.</p>
+                </div>
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in" data-aos-delay="150">
+                    <div class="p-4 rounded-full icon-bg-green mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-green">live_tv</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Surveillance en Direct</h3>
+                    <p class="text-gray-600 text-center font-lato">Les administrateurs peuvent suivre le processus électoral en temps réel.</p>
+                </div>
+                <div class="flex flex-col items-center p-6 bg-white rounded-lg card-shadow hover:scale-105 transition duration-300" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="p-4 rounded-full icon-bg-purple mb-4">
+                        <span class="material-symbols-outlined text-5xl icon-color-purple">share_location</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2 font-poppins">Transparence Publique</h3>
+                    <p class="text-gray-600 text-center font-lato">Les données agrégées sont accessibles au public pour plus de confiance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-gray-300 py-8">
+        <div class="container mx-auto px-4 lg:px-12 text-center">
+            <div class="flex items-center justify-center mb-4" data-aos="fade-up">
+                <span class="material-symbols-outlined text-indigo-500 text-3xl mr-2">how_to_vote</span>
+                <span class="text-xl font-bold">ELECAM</span>
+                <span class="ml-2">- Cartes Électorales Numériques</span>
+            </div>
+            <p class="text-sm font-lato mb-2" data-aos="fade-up" data-aos-delay="100">
+                République du Cameroun - Sécurisé par Blockchain
+            </p>
+            <p class="text-xs font-lato" data-aos="fade-up" data-aos-delay="200">
+                © 2024 ELECAM. Tous droits réservés.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Chatbot UI -->
+    <div id="chatbot-container" class="font-roboto">
+        <button id="chatbot-toggle" class="flex items-center justify-center text-lg">
+            Chat ✨
+        </button>
+        <div id="chatbot-window" class="fixed bottom-24 right-4 z-50">
+            <div class="p-4 bg-indigo-600 text-white flex justify-between items-center rounded-t-xl">
+                <h3 class="font-semibold">Assistant ELECAM</h3>
+                <button id="chatbot-close" class="text-white">&times;</button>
+            </div>
+            <div id="chat-history" class="bg-gray-100 flex-grow p-4 overflow-y-auto">
+                <div class="chat-message-bot">Bonjour ! Comment puis-je vous aider avec votre carte électorale ?</div>
+            </div>
+            <div id="chat-input-container" class="bg-white p-4 border-t border-gray-200">
+                <input type="text" id="chat-input" placeholder="Posez votre question..." class="flex-grow p-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="chat-send" class="ml-2 bg-indigo-600 text-white p-2 rounded-lg transition-colors hover:bg-indigo-700">
+                    Envoyer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 50,
+        });
+
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotWindow = document.getElementById('chatbot-window');
+        const chatbotClose = document.getElementById('chatbot-close');
+        const chatHistory = document.getElementById('chat-history');
+        const chatInput = document.getElementById('chat-input');
+        const chatSend = document.getElementById('chat-send');
+
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWindow.style.display = 'flex';
+            chatbotToggle.style.display = 'none';
+        });
+
+        chatbotClose.addEventListener('click', () => {
+            chatbotWindow.style.display = 'none';
+            chatbotToggle.style.display = 'flex';
+        });
+
+        // Fonction pour ajouter un message au chat
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.textContent = text;
+            messageDiv.classList.add('chat-message', isUser ? 'chat-message-user' : 'chat-message-bot');
+            chatHistory.appendChild(messageDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight; // Auto-scroll
+        }
+
+        // Fonction pour afficher l'indicateur de chargement
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.classList.add('chat-message-bot', 'loading-dots');
+            loadingDiv.innerHTML = '<span>.</span><span>.</span><span>.</span>';
+            loadingDiv.id = 'loading-dots';
+            chatHistory.appendChild(loadingDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // Fonction pour masquer l'indicateur de chargement
+        function hideLoading() {
+            const loadingDiv = document.getElementById('loading-dots');
+            if (loadingDiv) {
+                loadingDiv.remove();
+            }
+        }
+        
+        // Fonction pour envoyer un message à l'API Gemini
+        async function sendMessage() {
+            const userMessage = chatInput.value.trim();
+            if (userMessage === '') return;
+
+            addMessage(userMessage, true);
+            chatInput.value = '';
+            showLoading();
+
+            const prompt = `Vous êtes un assistant IA utile et compétent pour le projet ELECAM, une plateforme de gestion de cartes électorales numériques au Cameroun. Le projet est sécurisé par la blockchain, utilise la biométrie (empreintes digitales et reconnaissance faciale) et offre une transparence totale via un audit en temps réel. Répondez aux questions des utilisateurs en vous basant sur ces fonctionnalités. Les informations sont fictives pour ce projet.
+
+Question de l'utilisateur : ${userMessage}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: {
+                    parts: [{ text: "Répondez de manière amicale et professionnelle, en vous basant sur les informations du projet ELECAM." }]
+                }
+            };
+            
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const botResponse = result.candidates[0].content.parts[0].text;
+                hideLoading();
+                addMessage(botResponse);
+
+            } catch (error) {
+                console.error('Erreur lors de l’appel à l’API Gemini:', error);
+                hideLoading();
+                addMessage('Désolé, une erreur est survenue. Veuillez réessayer plus tard.', false);
+            }
+        }
+
+        // Événements pour envoyer un message
+        chatSend.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
